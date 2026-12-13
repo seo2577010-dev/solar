@@ -1,0 +1,310 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#eef2f7"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="태양광정산"><title>태양광 정산 대시보드</title><style>
+:root{--bg:#eef2f7;--card:#ffffff;--line:#d7dfe9;--txt:#17283a;--sub:#5e6e7e;--kep:#2563c9;--rec:#128a5a;--tot:#c77c17}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Malgun Gothic','맑은 고딕',system-ui,sans-serif;padding:20px;max-width:1180px;margin:0 auto;font-size:18px;line-height:1.5}
+h1{font-size:30px;font-weight:800}.sub{color:var(--sub);font-size:16px;margin:6px 0 18px}
+.tabs{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.hb{background:var(--card);border:2px solid var(--line);color:var(--sub);font-size:20px;font-weight:800;padding:12px 26px;border-radius:14px;cursor:pointer;font-family:inherit}
+.hb.on{background:var(--kep);color:#fff;border-color:var(--kep)}
+.total{background:var(--card);border:2px solid var(--line);border-left:10px solid var(--tot);border-radius:16px;padding:18px 22px;margin-bottom:14px}
+.total .l{color:var(--sub);font-size:18px;font-weight:700}
+.total .v{font-size:44px;font-weight:900;color:var(--tot);margin-top:4px;letter-spacing:-1px}
+.won{font-size:22px;font-weight:700;margin-left:4px;color:var(--sub)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+@media(max-width:620px){.two{grid-template-columns:1fr}}
+.src{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px 20px}
+.src.kep{border-top:8px solid var(--kep)}.src.rec{border-top:8px solid var(--rec)}
+.src .h{font-size:20px;font-weight:800}.src.kep .h{color:var(--kep)}.src.rec .h{color:var(--rec)}
+.src .big{font-size:36px;font-weight:900;margin:8px 0 10px;letter-spacing:-1px}
+.src .rows div{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0;font-size:18px}
+.src .rows span{color:var(--sub)}.src .rows b{font-weight:800}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.panel h2{font-size:20px;font-weight:800;margin-bottom:12px}
+.lg{display:flex;gap:18px;font-size:16px;color:var(--sub);margin-bottom:10px}.lg b{display:inline-block;width:15px;height:15px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:17px;min-width:640px}
+th,td{padding:11px 9px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-size:15px;font-weight:800}
+.grp th{text-align:center;color:#fff;font-size:17px;padding:10px}
+.kh{background:var(--kep)}.rh{background:var(--rec)}.th{background:var(--tot);color:#fff}
+.sub th.kg{background:#eaf1fb;color:var(--kep)}.sub th.rg{background:#e8f6ef;color:var(--rec)}
+td.mon,th.mon{text-align:center;font-weight:800;background:#f3f6fa}
+td.kg{background:#f6f9fe}td.rg{background:#f4fbf7}td.tg{background:#fdf5ea;font-weight:900}
+td.num{font-weight:800}
+.empty{color:var(--sub);padding:20px 0;font-size:18px}.foot{color:var(--sub);font-size:15px;margin-top:18px;text-align:center}
+</style></head><body><h1>☀️ 태양광 정산</h1><div class="sub">죽성 태양광 · 한전(SMP)과 REC를 나눠서 보기</div><div class="tabs"><button class="hb on" onclick="pick('전체',this)">전체</button><button class="hb" onclick="pick('2호',this)">2호</button><button class="hb" onclick="pick('3호',this)">3호</button></div><div class="view" id="view-전체" style="display:block">
+          
+        <div class="total"><div class="l">총 매출 (한전 + REC)</div><div class="v">71,043,900<span class="won">원</span></div></div>
+        <div class="two">
+          <div class="src kep"><div class="h">⚡ 한전 (전기·SMP)</div>
+            <div class="big">0<span class="won">원</span></div>
+            <div class="rows"><div><span>발전량</span><b>0 kWh</b></div>
+            <div><span>평균 단가</span><b>- 원/kWh</b></div></div></div>
+          <div class="src rec"><div class="h">📄 REC (인증서)</div>
+            <div class="big">71,043,900<span class="won">원</span></div>
+            <div class="rows"><div><span>판매량</span><b>987 REC</b></div>
+            <div><span>평균 단가</span><b>71,980 원/REC</b></div></div></div>
+        </div>
+          <div class="panel"><h2>전체 · 월별 매출 (한전/REC 분리)</h2>
+            <div class="lg"><span><b style="background:#2563c9"></b>한전</span><span><b style="background:#128a5a"></b>REC</span></div>
+            <svg viewBox="0 0 1026 300" width="100%" preserveAspectRatio="xMidYMid meet"><line x1="64" y1="28" x2="1016" y2="28" stroke="#d7dfe9"/><text x="58" y="33" fill="#5e6e7e" font-size="13" text-anchor="end">879만</text><line x1="64" y1="86" x2="1016" y2="86" stroke="#d7dfe9"/><text x="58" y="92" fill="#5e6e7e" font-size="13" text-anchor="end">659만</text><line x1="64" y1="145" x2="1016" y2="145" stroke="#d7dfe9"/><text x="58" y="150" fill="#5e6e7e" font-size="13" text-anchor="end">440만</text><line x1="64" y1="204" x2="1016" y2="204" stroke="#d7dfe9"/><text x="58" y="208" fill="#5e6e7e" font-size="13" text-anchor="end">220만</text><line x1="64" y1="262" x2="1016" y2="262" stroke="#d7dfe9"/><text x="58" y="267" fill="#5e6e7e" font-size="13" text-anchor="end">0</text><rect x="78" y="205" width="30" height="57" fill="#128a5a"/><rect x="78" y="205" width="30" height="0" fill="#2563c9"/><text x="93" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">24-09</text><rect x="128" y="178" width="30" height="84" fill="#128a5a"/><rect x="128" y="178" width="30" height="0" fill="#2563c9"/><text x="143" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">24-10</text><rect x="177" y="210" width="30" height="52" fill="#128a5a"/><rect x="177" y="210" width="30" height="0" fill="#2563c9"/><text x="192" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-01</text><rect x="227" y="200" width="30" height="62" fill="#128a5a"/><rect x="227" y="200" width="30" height="0" fill="#2563c9"/><text x="242" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-02</text><rect x="277" y="28" width="30" height="234" fill="#128a5a"/><rect x="277" y="28" width="30" height="0" fill="#2563c9"/><text x="292" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-04</text><rect x="327" y="168" width="30" height="94" fill="#128a5a"/><rect x="327" y="168" width="30" height="0" fill="#2563c9"/><text x="342" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-05</text><rect x="377" y="91" width="30" height="171" fill="#128a5a"/><rect x="377" y="91" width="30" height="0" fill="#2563c9"/><text x="392" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-07</text><rect x="426" y="83" width="30" height="179" fill="#128a5a"/><rect x="426" y="83" width="30" height="0" fill="#2563c9"/><text x="441" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-10</text><rect x="476" y="204" width="30" height="58" fill="#128a5a"/><rect x="476" y="204" width="30" height="0" fill="#2563c9"/><text x="491" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-11</text><rect x="526" y="159" width="30" height="103" fill="#128a5a"/><rect x="526" y="159" width="30" height="0" fill="#2563c9"/><text x="541" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-12</text><rect x="576" y="205" width="30" height="57" fill="#128a5a"/><rect x="576" y="205" width="30" height="0" fill="#2563c9"/><text x="591" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-01</text><rect x="626" y="197" width="30" height="65" fill="#128a5a"/><rect x="626" y="197" width="30" height="0" fill="#2563c9"/><text x="641" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-02</text><rect x="675" y="204" width="30" height="58" fill="#128a5a"/><rect x="675" y="204" width="30" height="0" fill="#2563c9"/><text x="690" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-03</text><rect x="725" y="190" width="30" height="72" fill="#128a5a"/><rect x="725" y="190" width="30" height="0" fill="#2563c9"/><text x="740" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-04</text><rect x="775" y="179" width="30" height="83" fill="#128a5a"/><rect x="775" y="179" width="30" height="0" fill="#2563c9"/><text x="790" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-05</text><rect x="825" y="85" width="30" height="177" fill="#128a5a"/><rect x="825" y="85" width="30" height="0" fill="#2563c9"/><text x="840" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-07</text><rect x="875" y="181" width="30" height="81" fill="#128a5a"/><rect x="875" y="181" width="30" height="0" fill="#2563c9"/><text x="890" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-09</text><rect x="924" y="122" width="30" height="140" fill="#128a5a"/><rect x="924" y="122" width="30" height="0" fill="#2563c9"/><text x="939" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-10</text><rect x="974" y="200" width="30" height="62" fill="#128a5a"/><rect x="974" y="200" width="30" height="0" fill="#2563c9"/><text x="989" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-11</text></svg></div>
+          <div class="panel"><h2>전체 · 월별 상세표</h2><div class="scroll"><table>
+          <tr class="grp"><th rowspan="2" class="mon">월</th><th colspan="3" class="kh">⚡ 한전(SMP)</th><th colspan="3" class="rh">📄 REC</th><th rowspan="2" class="th">합계</th></tr>
+          <tr class="sub"><th class="kg">발전량<br>(kWh)</th><th class="kg">단가<br>(원/kWh)</th><th class="kg">금액(원)</th>
+          <th class="rg">수량<br>(REC)</th><th class="rg">단가<br>(원/REC)</th><th class="rg">금액(원)</th></tr>
+          <tr>
+              <td class="mon">2026-11</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">33</td><td class="rg">70,900</td><td class="rg num">2,339,700</td>
+              <td class="tg num">2,339,700</td></tr><tr>
+              <td class="mon">2026-10</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">74</td><td class="rg">71,297</td><td class="rg num">5,276,000</td>
+              <td class="tg num">5,276,000</td></tr><tr>
+              <td class="mon">2026-09</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">43</td><td class="rg">70,649</td><td class="rg num">3,037,900</td>
+              <td class="tg num">3,037,900</td></tr><tr>
+              <td class="mon">2026-07</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">93</td><td class="rg">71,316</td><td class="rg num">6,632,400</td>
+              <td class="tg num">6,632,400</td></tr><tr>
+              <td class="mon">2026-05</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">44</td><td class="rg">70,900</td><td class="rg num">3,119,600</td>
+              <td class="tg num">3,119,600</td></tr><tr>
+              <td class="mon">2026-04</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">38</td><td class="rg">70,950</td><td class="rg num">2,696,100</td>
+              <td class="tg num">2,696,100</td></tr><tr>
+              <td class="mon">2026-03</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">31</td><td class="rg">70,400</td><td class="rg num">2,182,400</td>
+              <td class="tg num">2,182,400</td></tr><tr>
+              <td class="mon">2026-02</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">35</td><td class="rg">70,051</td><td class="rg num">2,451,800</td>
+              <td class="tg num">2,451,800</td></tr><tr>
+              <td class="mon">2026-01</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">30</td><td class="rg">71,600</td><td class="rg num">2,148,000</td>
+              <td class="tg num">2,148,000</td></tr><tr>
+              <td class="mon">2025-12</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">54</td><td class="rg">71,933</td><td class="rg num">3,884,400</td>
+              <td class="tg num">3,884,400</td></tr><tr>
+              <td class="mon">2025-11</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">30</td><td class="rg">72,100</td><td class="rg num">2,163,000</td>
+              <td class="tg num">2,163,000</td></tr><tr>
+              <td class="mon">2025-10</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">93</td><td class="rg">72,351</td><td class="rg num">6,728,600</td>
+              <td class="tg num">6,728,600</td></tr><tr>
+              <td class="mon">2025-07</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">90</td><td class="rg">71,500</td><td class="rg num">6,435,000</td>
+              <td class="tg num">6,435,000</td></tr><tr>
+              <td class="mon">2025-05</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">49</td><td class="rg">72,000</td><td class="rg num">3,528,000</td>
+              <td class="tg num">3,528,000</td></tr><tr>
+              <td class="mon">2025-04</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">122</td><td class="rg">72,069</td><td class="rg num">8,792,400</td>
+              <td class="tg num">8,792,400</td></tr><tr>
+              <td class="mon">2025-02</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">33</td><td class="rg">71,067</td><td class="rg num">2,345,200</td>
+              <td class="tg num">2,345,200</td></tr><tr>
+              <td class="mon">2025-01</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">27</td><td class="rg">73,000</td><td class="rg num">1,971,000</td>
+              <td class="tg num">1,971,000</td></tr><tr>
+              <td class="mon">2024-10</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">41</td><td class="rg">77,283</td><td class="rg num">3,168,600</td>
+              <td class="tg num">3,168,600</td></tr><tr>
+              <td class="mon">2024-09</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">27</td><td class="rg">79,400</td><td class="rg num">2,143,800</td>
+              <td class="tg num">2,143,800</td></tr></table></div></div>
+        </div><div class="view" id="view-2호" style="display:none">
+          
+        <div class="total"><div class="l">총 매출 (한전 + REC)</div><div class="v">38,705,500<span class="won">원</span></div></div>
+        <div class="two">
+          <div class="src kep"><div class="h">⚡ 한전 (전기·SMP)</div>
+            <div class="big">0<span class="won">원</span></div>
+            <div class="rows"><div><span>발전량</span><b>0 kWh</b></div>
+            <div><span>평균 단가</span><b>- 원/kWh</b></div></div></div>
+          <div class="src rec"><div class="h">📄 REC (인증서)</div>
+            <div class="big">38,705,500<span class="won">원</span></div>
+            <div class="rows"><div><span>판매량</span><b>535 REC</b></div>
+            <div><span>평균 단가</span><b>72,347 원/REC</b></div></div></div>
+        </div>
+          <div class="panel"><h2>2호 · 월별 매출 (한전/REC 분리)</h2>
+            <div class="lg"><span><b style="background:#2563c9"></b>한전</span><span><b style="background:#128a5a"></b>REC</span></div>
+            <svg viewBox="0 0 1026 300" width="100%" preserveAspectRatio="xMidYMid meet"><line x1="64" y1="28" x2="1016" y2="28" stroke="#d7dfe9"/><text x="58" y="33" fill="#5e6e7e" font-size="13" text-anchor="end">333만</text><line x1="64" y1="86" x2="1016" y2="86" stroke="#d7dfe9"/><text x="58" y="92" fill="#5e6e7e" font-size="13" text-anchor="end">250만</text><line x1="64" y1="145" x2="1016" y2="145" stroke="#d7dfe9"/><text x="58" y="150" fill="#5e6e7e" font-size="13" text-anchor="end">166만</text><line x1="64" y1="204" x2="1016" y2="204" stroke="#d7dfe9"/><text x="58" y="208" fill="#5e6e7e" font-size="13" text-anchor="end">83만</text><line x1="64" y1="262" x2="1016" y2="262" stroke="#d7dfe9"/><text x="58" y="267" fill="#5e6e7e" font-size="13" text-anchor="end">0</text><rect x="78" y="111" width="30" height="151" fill="#128a5a"/><rect x="78" y="111" width="30" height="0" fill="#2563c9"/><text x="93" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">24-09</text><rect x="128" y="39" width="30" height="223" fill="#128a5a"/><rect x="128" y="39" width="30" height="0" fill="#2563c9"/><text x="143" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">24-10</text><rect x="177" y="123" width="30" height="139" fill="#128a5a"/><rect x="177" y="123" width="30" height="0" fill="#2563c9"/><text x="192" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-01</text><rect x="227" y="97" width="30" height="165" fill="#128a5a"/><rect x="227" y="97" width="30" height="0" fill="#2563c9"/><text x="242" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-02</text><rect x="277" y="60" width="30" height="202" fill="#128a5a"/><rect x="277" y="60" width="30" height="0" fill="#2563c9"/><text x="292" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-04</text><rect x="327" y="141" width="30" height="121" fill="#128a5a"/><rect x="327" y="141" width="30" height="0" fill="#2563c9"/><text x="342" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-05</text><rect x="377" y="36" width="30" height="226" fill="#128a5a"/><rect x="377" y="36" width="30" height="0" fill="#2563c9"/><text x="392" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-07</text><rect x="426" y="28" width="30" height="234" fill="#128a5a"/><rect x="426" y="28" width="30" height="0" fill="#2563c9"/><text x="441" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-10</text><rect x="476" y="186" width="30" height="76" fill="#128a5a"/><rect x="476" y="186" width="30" height="0" fill="#2563c9"/><text x="491" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-11</text><rect x="526" y="125" width="30" height="137" fill="#128a5a"/><rect x="526" y="125" width="30" height="0" fill="#2563c9"/><text x="541" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-12</text><rect x="576" y="186" width="30" height="76" fill="#128a5a"/><rect x="576" y="186" width="30" height="0" fill="#2563c9"/><text x="591" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-01</text><rect x="626" y="178" width="30" height="84" fill="#128a5a"/><rect x="626" y="178" width="30" height="0" fill="#2563c9"/><text x="641" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-02</text><rect x="675" y="183" width="30" height="79" fill="#128a5a"/><rect x="675" y="183" width="30" height="0" fill="#2563c9"/><text x="690" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-03</text><rect x="725" y="167" width="30" height="95" fill="#128a5a"/><rect x="725" y="167" width="30" height="0" fill="#2563c9"/><text x="740" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-04</text><rect x="775" y="152" width="30" height="110" fill="#128a5a"/><rect x="775" y="152" width="30" height="0" fill="#2563c9"/><text x="790" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-05</text><rect x="825" y="31" width="30" height="231" fill="#128a5a"/><rect x="825" y="31" width="30" height="0" fill="#2563c9"/><text x="840" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-07</text><rect x="875" y="158" width="30" height="104" fill="#128a5a"/><rect x="875" y="158" width="30" height="0" fill="#2563c9"/><text x="890" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-09</text><rect x="924" y="77" width="30" height="185" fill="#128a5a"/><rect x="924" y="77" width="30" height="0" fill="#2563c9"/><text x="939" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-10</text><rect x="974" y="177" width="30" height="85" fill="#128a5a"/><rect x="974" y="177" width="30" height="0" fill="#2563c9"/><text x="989" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-11</text></svg></div>
+          <div class="panel"><h2>2호 · 월별 상세표</h2><div class="scroll"><table>
+          <tr class="grp"><th rowspan="2" class="mon">월</th><th colspan="3" class="kh">⚡ 한전(SMP)</th><th colspan="3" class="rh">📄 REC</th><th rowspan="2" class="th">합계</th></tr>
+          <tr class="sub"><th class="kg">발전량<br>(kWh)</th><th class="kg">단가<br>(원/kWh)</th><th class="kg">금액(원)</th>
+          <th class="rg">수량<br>(REC)</th><th class="rg">단가<br>(원/REC)</th><th class="rg">금액(원)</th></tr>
+          <tr>
+              <td class="mon">2026-11</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">17</td><td class="rg">70,900</td><td class="rg num">1,205,300</td>
+              <td class="tg num">1,205,300</td></tr><tr>
+              <td class="mon">2026-10</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">37</td><td class="rg">71,297</td><td class="rg num">2,638,000</td>
+              <td class="tg num">2,638,000</td></tr><tr>
+              <td class="mon">2026-09</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">21</td><td class="rg">70,700</td><td class="rg num">1,484,700</td>
+              <td class="tg num">1,484,700</td></tr><tr>
+              <td class="mon">2026-07</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">46</td><td class="rg">71,313</td><td class="rg num">3,280,400</td>
+              <td class="tg num">3,280,400</td></tr><tr>
+              <td class="mon">2026-05</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">22</td><td class="rg">70,900</td><td class="rg num">1,559,800</td>
+              <td class="tg num">1,559,800</td></tr><tr>
+              <td class="mon">2026-04</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">19</td><td class="rg">71,000</td><td class="rg num">1,349,000</td>
+              <td class="tg num">1,349,000</td></tr><tr>
+              <td class="mon">2026-03</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">16</td><td class="rg">70,400</td><td class="rg num">1,126,400</td>
+              <td class="tg num">1,126,400</td></tr><tr>
+              <td class="mon">2026-02</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">17</td><td class="rg">70,000</td><td class="rg num">1,190,000</td>
+              <td class="tg num">1,190,000</td></tr><tr>
+              <td class="mon">2026-01</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">15</td><td class="rg">71,600</td><td class="rg num">1,074,000</td>
+              <td class="tg num">1,074,000</td></tr><tr>
+              <td class="mon">2025-12</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">27</td><td class="rg">71,922</td><td class="rg num">1,941,900</td>
+              <td class="tg num">1,941,900</td></tr><tr>
+              <td class="mon">2025-11</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">15</td><td class="rg">72,100</td><td class="rg num">1,081,500</td>
+              <td class="tg num">1,081,500</td></tr><tr>
+              <td class="mon">2025-10</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">46</td><td class="rg">72,350</td><td class="rg num">3,328,100</td>
+              <td class="tg num">3,328,100</td></tr><tr>
+              <td class="mon">2025-07</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">45</td><td class="rg">71,507</td><td class="rg num">3,217,800</td>
+              <td class="tg num">3,217,800</td></tr><tr>
+              <td class="mon">2025-05</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">24</td><td class="rg">72,000</td><td class="rg num">1,728,000</td>
+              <td class="tg num">1,728,000</td></tr><tr>
+              <td class="mon">2025-04</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">40</td><td class="rg">71,800</td><td class="rg num">2,872,000</td>
+              <td class="tg num">2,872,000</td></tr><tr>
+              <td class="mon">2025-02</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">33</td><td class="rg">71,067</td><td class="rg num">2,345,200</td>
+              <td class="tg num">2,345,200</td></tr><tr>
+              <td class="mon">2025-01</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">27</td><td class="rg">73,000</td><td class="rg num">1,971,000</td>
+              <td class="tg num">1,971,000</td></tr><tr>
+              <td class="mon">2024-10</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">41</td><td class="rg">77,283</td><td class="rg num">3,168,600</td>
+              <td class="tg num">3,168,600</td></tr><tr>
+              <td class="mon">2024-09</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">27</td><td class="rg">79,400</td><td class="rg num">2,143,800</td>
+              <td class="tg num">2,143,800</td></tr></table></div></div>
+        </div><div class="view" id="view-3호" style="display:none">
+          
+        <div class="total"><div class="l">총 매출 (한전 + REC)</div><div class="v">32,338,400<span class="won">원</span></div></div>
+        <div class="two">
+          <div class="src kep"><div class="h">⚡ 한전 (전기·SMP)</div>
+            <div class="big">0<span class="won">원</span></div>
+            <div class="rows"><div><span>발전량</span><b>0 kWh</b></div>
+            <div><span>평균 단가</span><b>- 원/kWh</b></div></div></div>
+          <div class="src rec"><div class="h">📄 REC (인증서)</div>
+            <div class="big">32,338,400<span class="won">원</span></div>
+            <div class="rows"><div><span>판매량</span><b>452 REC</b></div>
+            <div><span>평균 단가</span><b>71,545 원/REC</b></div></div></div>
+        </div>
+          <div class="panel"><h2>3호 · 월별 매출 (한전/REC 분리)</h2>
+            <div class="lg"><span><b style="background:#2563c9"></b>한전</span><span><b style="background:#128a5a"></b>REC</span></div>
+            <svg viewBox="0 0 810 300" width="100%" preserveAspectRatio="xMidYMid meet"><line x1="64" y1="28" x2="800" y2="28" stroke="#d7dfe9"/><text x="58" y="33" fill="#5e6e7e" font-size="13" text-anchor="end">592만</text><line x1="64" y1="86" x2="800" y2="86" stroke="#d7dfe9"/><text x="58" y="92" fill="#5e6e7e" font-size="13" text-anchor="end">444만</text><line x1="64" y1="145" x2="800" y2="145" stroke="#d7dfe9"/><text x="58" y="150" fill="#5e6e7e" font-size="13" text-anchor="end">296만</text><line x1="64" y1="204" x2="800" y2="204" stroke="#d7dfe9"/><text x="58" y="208" fill="#5e6e7e" font-size="13" text-anchor="end">148만</text><line x1="64" y1="262" x2="800" y2="262" stroke="#d7dfe9"/><text x="58" y="267" fill="#5e6e7e" font-size="13" text-anchor="end">0</text><rect x="77" y="28" width="30" height="234" fill="#128a5a"/><rect x="77" y="28" width="30" height="0" fill="#2563c9"/><text x="92" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-04</text><rect x="126" y="191" width="30" height="71" fill="#128a5a"/><rect x="126" y="191" width="30" height="0" fill="#2563c9"/><text x="141" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-05</text><rect x="175" y="135" width="30" height="127" fill="#128a5a"/><rect x="175" y="135" width="30" height="0" fill="#2563c9"/><text x="190" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-07</text><rect x="223" y="128" width="30" height="134" fill="#128a5a"/><rect x="223" y="128" width="30" height="0" fill="#2563c9"/><text x="238" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-10</text><rect x="272" y="219" width="30" height="43" fill="#128a5a"/><rect x="272" y="219" width="30" height="0" fill="#2563c9"/><text x="287" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-11</text><rect x="321" y="185" width="30" height="77" fill="#128a5a"/><rect x="321" y="185" width="30" height="0" fill="#2563c9"/><text x="336" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">25-12</text><rect x="369" y="220" width="30" height="42" fill="#128a5a"/><rect x="369" y="220" width="30" height="0" fill="#2563c9"/><text x="384" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-01</text><rect x="418" y="212" width="30" height="50" fill="#128a5a"/><rect x="418" y="212" width="30" height="0" fill="#2563c9"/><text x="433" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-02</text><rect x="467" y="220" width="30" height="42" fill="#128a5a"/><rect x="467" y="220" width="30" height="0" fill="#2563c9"/><text x="482" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-03</text><rect x="515" y="209" width="30" height="53" fill="#128a5a"/><rect x="515" y="209" width="30" height="0" fill="#2563c9"/><text x="530" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-04</text><rect x="564" y="200" width="30" height="62" fill="#128a5a"/><rect x="564" y="200" width="30" height="0" fill="#2563c9"/><text x="579" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-05</text><rect x="613" y="130" width="30" height="132" fill="#128a5a"/><rect x="613" y="130" width="30" height="0" fill="#2563c9"/><text x="628" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-07</text><rect x="661" y="201" width="30" height="61" fill="#128a5a"/><rect x="661" y="201" width="30" height="0" fill="#2563c9"/><text x="676" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-09</text><rect x="710" y="158" width="30" height="104" fill="#128a5a"/><rect x="710" y="158" width="30" height="0" fill="#2563c9"/><text x="725" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-10</text><rect x="759" y="217" width="30" height="45" fill="#128a5a"/><rect x="759" y="217" width="30" height="0" fill="#2563c9"/><text x="774" y="292" fill="#5e6e7e" font-size="13" text-anchor="middle">26-11</text></svg></div>
+          <div class="panel"><h2>3호 · 월별 상세표</h2><div class="scroll"><table>
+          <tr class="grp"><th rowspan="2" class="mon">월</th><th colspan="3" class="kh">⚡ 한전(SMP)</th><th colspan="3" class="rh">📄 REC</th><th rowspan="2" class="th">합계</th></tr>
+          <tr class="sub"><th class="kg">발전량<br>(kWh)</th><th class="kg">단가<br>(원/kWh)</th><th class="kg">금액(원)</th>
+          <th class="rg">수량<br>(REC)</th><th class="rg">단가<br>(원/REC)</th><th class="rg">금액(원)</th></tr>
+          <tr>
+              <td class="mon">2026-11</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">16</td><td class="rg">70,900</td><td class="rg num">1,134,400</td>
+              <td class="tg num">1,134,400</td></tr><tr>
+              <td class="mon">2026-10</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">37</td><td class="rg">71,297</td><td class="rg num">2,638,000</td>
+              <td class="tg num">2,638,000</td></tr><tr>
+              <td class="mon">2026-09</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">22</td><td class="rg">70,600</td><td class="rg num">1,553,200</td>
+              <td class="tg num">1,553,200</td></tr><tr>
+              <td class="mon">2026-07</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">47</td><td class="rg">71,319</td><td class="rg num">3,352,000</td>
+              <td class="tg num">3,352,000</td></tr><tr>
+              <td class="mon">2026-05</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">22</td><td class="rg">70,900</td><td class="rg num">1,559,800</td>
+              <td class="tg num">1,559,800</td></tr><tr>
+              <td class="mon">2026-04</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">19</td><td class="rg">70,900</td><td class="rg num">1,347,100</td>
+              <td class="tg num">1,347,100</td></tr><tr>
+              <td class="mon">2026-03</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">15</td><td class="rg">70,400</td><td class="rg num">1,056,000</td>
+              <td class="tg num">1,056,000</td></tr><tr>
+              <td class="mon">2026-02</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">18</td><td class="rg">70,100</td><td class="rg num">1,261,800</td>
+              <td class="tg num">1,261,800</td></tr><tr>
+              <td class="mon">2026-01</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">15</td><td class="rg">71,600</td><td class="rg num">1,074,000</td>
+              <td class="tg num">1,074,000</td></tr><tr>
+              <td class="mon">2025-12</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">27</td><td class="rg">71,944</td><td class="rg num">1,942,500</td>
+              <td class="tg num">1,942,500</td></tr><tr>
+              <td class="mon">2025-11</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">15</td><td class="rg">72,100</td><td class="rg num">1,081,500</td>
+              <td class="tg num">1,081,500</td></tr><tr>
+              <td class="mon">2025-10</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">47</td><td class="rg">72,351</td><td class="rg num">3,400,500</td>
+              <td class="tg num">3,400,500</td></tr><tr>
+              <td class="mon">2025-07</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">45</td><td class="rg">71,493</td><td class="rg num">3,217,200</td>
+              <td class="tg num">3,217,200</td></tr><tr>
+              <td class="mon">2025-05</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">25</td><td class="rg">72,000</td><td class="rg num">1,800,000</td>
+              <td class="tg num">1,800,000</td></tr><tr>
+              <td class="mon">2025-04</td>
+              <td class="kg">0</td><td class="kg">-</td><td class="kg num">0</td>
+              <td class="rg">82</td><td class="rg">72,200</td><td class="rg num">5,920,400</td>
+              <td class="tg num">5,920,400</td></tr></table></div></div>
+        </div><div class="panel"><h2>호기별 월별 비교 (총매출)</h2><div class="lg"><span><b style="background:#128a5a"></b>2호</span><span><b style="background:#c77c17"></b>3호</span></div><svg viewBox="0 0 1026 320" width="100%" preserveAspectRatio="xMidYMid meet"><line x1="64" y1="28" x2="1016" y2="28" stroke="#d7dfe9"/><text x="58" y="33" fill="#5e6e7e" font-size="13" text-anchor="end">592만</text><line x1="64" y1="92" x2="1016" y2="92" stroke="#d7dfe9"/><text x="58" y="96" fill="#5e6e7e" font-size="13" text-anchor="end">444만</text><line x1="64" y1="155" x2="1016" y2="155" stroke="#d7dfe9"/><text x="58" y="160" fill="#5e6e7e" font-size="13" text-anchor="end">296만</text><line x1="64" y1="218" x2="1016" y2="218" stroke="#d7dfe9"/><text x="58" y="224" fill="#5e6e7e" font-size="13" text-anchor="end">148만</text><line x1="64" y1="282" x2="1016" y2="282" stroke="#d7dfe9"/><text x="58" y="287" fill="#5e6e7e" font-size="13" text-anchor="end">0</text><rect x="74.0" y="190" width="15.9" height="92" fill="#128a5a"/><rect x="92.9" y="282" width="15.9" height="0" fill="#c77c17"/><text x="93" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">24-09</text><rect x="123.8" y="146" width="15.9" height="136" fill="#128a5a"/><rect x="142.7" y="282" width="15.9" height="0" fill="#c77c17"/><text x="143" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">24-10</text><rect x="173.6" y="197" width="15.9" height="85" fill="#128a5a"/><rect x="192.5" y="282" width="15.9" height="0" fill="#c77c17"/><text x="192" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">25-01</text><rect x="223.4" y="181" width="15.9" height="101" fill="#128a5a"/><rect x="242.3" y="282" width="15.9" height="0" fill="#c77c17"/><text x="242" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">25-02</text><rect x="273.2" y="159" width="15.9" height="123" fill="#128a5a"/><rect x="292.1" y="28" width="15.9" height="254" fill="#c77c17"/><text x="292" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">25-04</text><rect x="322.9" y="208" width="15.9" height="74" fill="#128a5a"/><rect x="341.8" y="205" width="15.9" height="77" fill="#c77c17"/><text x="342" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">25-05</text><rect x="372.7" y="144" width="15.9" height="138" fill="#128a5a"/><rect x="391.6" y="144" width="15.9" height="138" fill="#c77c17"/><text x="392" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">25-07</text><rect x="422.5" y="139" width="15.9" height="143" fill="#128a5a"/><rect x="441.4" y="136" width="15.9" height="146" fill="#c77c17"/><text x="441" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">25-10</text><rect x="472.3" y="236" width="15.9" height="46" fill="#128a5a"/><rect x="491.2" y="236" width="15.9" height="46" fill="#c77c17"/><text x="491" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">25-11</text><rect x="522.1" y="199" width="15.9" height="83" fill="#128a5a"/><rect x="541.0" y="199" width="15.9" height="83" fill="#c77c17"/><text x="541" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">25-12</text><rect x="571.9" y="236" width="15.9" height="46" fill="#128a5a"/><rect x="590.8" y="236" width="15.9" height="46" fill="#c77c17"/><text x="591" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">26-01</text><rect x="621.7" y="231" width="15.9" height="51" fill="#128a5a"/><rect x="640.6" y="228" width="15.9" height="54" fill="#c77c17"/><text x="641" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">26-02</text><rect x="671.5" y="234" width="15.9" height="48" fill="#128a5a"/><rect x="690.4" y="237" width="15.9" height="45" fill="#c77c17"/><text x="690" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">26-03</text><rect x="721.3" y="224" width="15.9" height="58" fill="#128a5a"/><rect x="740.2" y="224" width="15.9" height="58" fill="#c77c17"/><text x="740" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">26-04</text><rect x="771.1" y="215" width="15.9" height="67" fill="#128a5a"/><rect x="789.9" y="215" width="15.9" height="67" fill="#c77c17"/><text x="790" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">26-05</text><rect x="820.8" y="141" width="15.9" height="141" fill="#128a5a"/><rect x="839.7" y="138" width="15.9" height="144" fill="#c77c17"/><text x="840" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">26-07</text><rect x="870.6" y="218" width="15.9" height="64" fill="#128a5a"/><rect x="889.5" y="215" width="15.9" height="67" fill="#c77c17"/><text x="890" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">26-09</text><rect x="920.4" y="169" width="15.9" height="113" fill="#128a5a"/><rect x="939.3" y="169" width="15.9" height="113" fill="#c77c17"/><text x="939" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">26-10</text><rect x="970.2" y="230" width="15.9" height="52" fill="#128a5a"/><rect x="989.1" y="233" width="15.9" height="49" fill="#c77c17"/><text x="989" y="312" fill="#5e6e7e" font-size="13" text-anchor="middle">26-11</text></svg></div><div class="foot">생성: 2026-12-14 02:07</div><script>function pick(v,btn){document.querySelectorAll('.view').forEach(e=>e.style.display='none');var el=document.getElementById('view-'+v);if(el)el.style.display='block';document.querySelectorAll('.hb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');window.scrollTo(0,0);}</script></body></html>
